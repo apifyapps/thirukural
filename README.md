@@ -39,8 +39,6 @@ npm run check-source                                                      # the 
 npm run check-source -- http://localhost:9292/mock/api/thirukural/:id.json # the mock
 ```
 
-If kurals can't be loaded, the page now shows an error under the kural.
-
 ## Tests
 
 ```sh

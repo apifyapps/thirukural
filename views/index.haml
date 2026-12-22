@@ -1,17 +1,16 @@
 .content
   .row
     .col-md-3
-      %img.img-fluid{src: "/img/thiruvalluvar.jpg", alt: 'Thiruvalluvar'}
+      %img.img-fluid{src: "/img/thiruvalluvar.jpg"}
     .col-md-9
       %h6
         \#
         %span#kural-number
       %h1#kural-content
-      %p.text-danger#kural-error{hidden: true}
   .row
     .col
       &nbsp;
-  .row.align-items-center
+  .row
     .col-md-3
       Built with
       %a{href: "http://apify.heroku.com/resources/4fda2ede485abc0001000034", target: '_blank'}
@@ -26,7 +25,7 @@
         Previous
     .col-md-3
       %a.btn.btn-primary#random-kural{href: '#'}
-        %i.bi.bi-shuffle
+        %i.bi.bi-leaf
         Random
     .col-md-3
       %a.btn.btn-outline-secondary#next-kural{href: '#'}

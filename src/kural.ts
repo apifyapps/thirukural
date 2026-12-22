@@ -34,11 +34,7 @@ export function nextKuralNumber(number: number): number | null {
 }
 
 // The API answers with a JSON string wrapped in the JSONP callback, so the
-// payload is parsed again here. An already parsed object is accepted too.
-export function parseKural(payload: unknown): Kural {
-  const data: unknown = typeof payload === 'string' ? JSON.parse(payload) : payload;
-  if (typeof data !== 'object' || data === null || !('kural' in data) || !('id' in data)) {
-    throw new Error('Unexpected kural payload');
-  }
-  return data as Kural;
+// payload is parsed again here, as the original app.js did.
+export function parseKural(jsonString: string): Kural {
+  return JSON.parse(jsonString) as Kural;
 }

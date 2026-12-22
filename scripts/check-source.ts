@@ -18,7 +18,10 @@ async function check(): Promise<string> {
   if (!match) {
     throw new Error('the answer is not JSONP');
   }
-  const kural = parseKural(JSON.parse(match[1]));
+  const kural = parseKural(JSON.parse(match[1]) as string);
+  if (kural?.id === undefined || kural.kural === undefined) {
+    throw new Error('the answer has no kural');
+  }
   return `kural ${kural.id}: ${kural.kural}`;
 }
 

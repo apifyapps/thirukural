@@ -41,14 +41,6 @@ describe('parseKural', () => {
   it('parses the JSON string the API returns', () => {
     assert.deepEqual(parseKural('{"id":1,"kural":"text"}'), { id: 1, kural: 'text' });
   });
-
-  it('accepts an already parsed object', () => {
-    assert.deepEqual(parseKural({ id: 2, kural: 'text' }), { id: 2, kural: 'text' });
-  });
-
-  it('rejects an unexpected payload', () => {
-    assert.throws(() => parseKural('{"error":"not found"}'));
-  });
 });
 
 describe('mock API', () => {
