@@ -1,0 +1,120 @@
+# Opinionated agent skills for APIfy repos.
+#
+# agentic-engineering-setup.sh copies this file to .agents/skills.yml in a repo.
+# Edit the repo's copy to add or drop skills, then run .agents/install-skills.sh:
+# a skill you remove here is removed from .agents/skills, and a source you
+# remove has its submodule removed.
+#
+# sources: each one is a git submodule in .agents/skills-repos/<name>.
+#   url   git URL of the skills repo
+#   ref   commit the submodule is pinned to (.agents/install-skills.sh --update
+#         moves it to the latest commit and rewrites this line)
+#   path  folder inside the repo that holds one folder per skill
+#   mode  link: .agents/skills/<skill> is a symlink into the submodule
+#         copy: .agents/skills/<skill> is a copy, so per-repo files such as
+#               config.yaml can be committed next to the skill
+#
+# skills: categories of "<source>/<skill>" entries. Globs work ("source/pdlc-*").
+# Categories only group the list for people; agents see every skill.
+# `.agents/install-skills.sh --check` lists skills a source has that are not selected.
+version: 1
+
+sources:
+  pstack-claude:
+    url: https://github.com/michael-denyer/pstack-claude.git
+    ref: fb2adaf520ca8d6094dc15c3c3e30d0478d51687
+    path: plugins/pstack/skills
+    mode: link
+  sathish316-skills:
+    url: https://github.com/sathish316/skills.git
+    ref: e514fccb02297499386f9e50242caefa5eb8e86b
+    path: skills
+    # pdlc-* skills read .agents/skills/<skill>/config.yaml, which needs a copy
+    mode: copy
+  ponytail:
+    url: https://github.com/DietrichGebert/ponytail.git
+    ref: c01848810e995f356b91dfcf5d1d24fa8c5dda67
+    path: skills
+    mode: link
+
+skills:
+  # Product development lifecycle: spec -> architecture -> develop -> QA -> demo -> review
+  pdlc:
+    - sathish316-skills/pdlc-*
+
+  # Pull request review
+  review:
+    - ponytail/ponytail-review
+    - pstack-claude/thermo-nuclear-review
+    - pstack-claude/thermo-nuclear-code-quality-review
+    - pstack-claude/thermos
+    - pstack-claude/interrogate
+    - pstack-claude/blast-radius
+
+  # Driving pull requests to merge
+  pull-requests:
+    - pstack-claude/babysit
+    - pstack-claude/fix-ci
+    - pstack-claude/fix-merge-conflicts
+    - pstack-claude/get-pr-comments
+    - pstack-claude/make-pr-easy-to-review
+
+  # Routing and running larger pieces of work
+  orchestration:
+    - pstack-claude/poteto-mode
+    - pstack-claude/poteto-help
+    - pstack-claude/setup-pstack
+    - pstack-claude/figure-it-out
+    - pstack-claude/arena
+    - pstack-claude/swarm
+    - pstack-claude/sharpen
+    - pstack-claude/show-me-your-work
+
+  # Design before code
+  design:
+    - pstack-claude/architect
+
+  # Tests and verification
+  testing:
+    - pstack-claude/tdd
+    - pstack-claude/create-verification-skill
+    - pstack-claude/maintain-verification-skill
+    - pstack-claude/create-formal-verification-skill
+    - pstack-claude/maintain-formal-verification-skill
+    - pstack-claude/statechart
+    - pstack-claude/benchmark-checklist
+
+  # Code quality and clean-up
+  code-quality:
+    - pstack-claude/deslop
+    - pstack-claude/no-comments
+    - pstack-claude/no-prose
+    - pstack-claude/correct
+    - pstack-claude/typescript-best-practices
+
+  # Understanding code and explaining work
+  understanding:
+    - pstack-claude/how
+    - pstack-claude/why
+    - pstack-claude/teach
+    - pstack-claude/reframe
+    - pstack-claude/in-your-own-words
+    - pstack-claude/bro
+    - pstack-claude/ketchup
+    - pstack-claude/ketchup-video
+    - pstack-claude/recall
+    - pstack-claude/what-did-i-get-done
+
+  # Writing
+  writing:
+    - pstack-claude/technical-writing
+    - pstack-claude/unslop
+
+  # Agents improving their own instructions
+  self-improvement:
+    - pstack-claude/reflect
+    - pstack-claude/automate-me
+
+  # Engineering principles the agent applies while working
+  principles:
+    - pstack-claude/principle-*
