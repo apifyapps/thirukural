@@ -1,0 +1,10 @@
+{
+  "_comment": "Mock data in the shape the APIfy thirukural resource returned ({id, kural}). Used by the /mock/api route so the app can be run and tested while the APIfy API is offline. Kurals not listed here get a placeholder text.",
+  "kurals": [
+    { "id": 1, "kural": "அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு" },
+    { "id": 2, "kural": "கற்றதனால் ஆய பயனென்கொல் வாலறிவன் நற்றாள் தொழாஅர் எனின்" },
+    { "id": 3, "kural": "மலர்மிசை ஏகினான் மாணடி சேர்ந்தார் நிலமிசை நீடுவாழ் வார்" },
+    { "id": 1329, "kural": "ஊடுக மன்னோ ஒளியிழை யாமிரப்ப நீடுக மன்னோ இரா" },
+    { "id": 1330, "kural": "ஊடுதல் காமத்திற்கு இன்பம் அதற்கின்பம் கூடி முயங்கப் பெறின்" }
+  ]
+}

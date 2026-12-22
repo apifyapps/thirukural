@@ -3,9 +3,12 @@ require 'sinatra/base'
 require 'haml'
 require 'sass-embedded'
 require './config'
+require './mock_api'
 require './helper'
 
 class RandomKural < Sinatra::Base
+  use MockKuralApi
+
   get '/' do
     haml :index
   end

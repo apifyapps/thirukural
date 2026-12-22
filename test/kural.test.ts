@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   FIRST_KURAL,
   LAST_KURAL,
+  MOCK_API_URL,
   kuralUrl,
   nextKuralNumber,
   parseKural,
@@ -47,5 +48,11 @@ describe('parseKural', () => {
 
   it('rejects an unexpected payload', () => {
     assert.throws(() => parseKural('{"error":"not found"}'));
+  });
+});
+
+describe('mock API', () => {
+  it('builds the mock URL for a kural', () => {
+    assert.equal(kuralUrl(7, MOCK_API_URL), '/mock/api/thirukural/7.json');
   });
 });

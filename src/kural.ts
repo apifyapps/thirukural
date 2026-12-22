@@ -12,8 +12,11 @@ export interface Kural {
   kural: string;
 }
 
-export function kuralUrl(number: number): string {
-  return API_URL.replace(':id', String(number));
+// Mock endpoint served by this app (mock_api.rb) in the same JSONP shape.
+export const MOCK_API_URL = '/mock/api/thirukural/:id.json';
+
+export function kuralUrl(number: number, apiUrl: string = API_URL): string {
+  return apiUrl.replace(':id', String(number));
 }
 
 export function randomKuralNumber(random: () => number = Math.random): number {

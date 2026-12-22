@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-vendor.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check-source": "node scripts/check-source.ts"
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
