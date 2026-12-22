@@ -1,0 +1,74 @@
+# pdlc-architecture settings: SAMPLE
+#
+# Copy to .agents/skills/pdlc-architecture/config.yaml in the repo where the feature
+# is built (the skill does this for you on first run). That repo config
+# applies only to that repo.
+#
+# Every value here is deliberately unset (null). The skill uses a value only
+# when it is set in the repo config. For anything unset it asks you, uses your
+# answer, and saves it back into the repo config so it is not asked again.
+# Change a saved answer by editing the repo config, or by telling the skill.
+#
+# Never put tokens or passwords in this file.
+
+# Which template to write the spec from.
+# options: architecture | rfc | custom
+template: null
+
+# Only used when template is custom. Path to a Markdown template in the repo.
+# example: docs/templates/my-design-template.md
+custom_template_path: null
+
+limits:
+  # Most words in the spec body (diagrams, code blocks and appendix excluded).
+  # options: 0 (no limit) | 2000 | 4000 | 6000 | (any number)
+  max_words: null
+  # Most pages in the spec body, checked where the destination gives a page count.
+  # options: 0 (no limit) | 4 | 8 | 12 | (any number)
+  max_pages: null
+
+destination:
+  # Where to publish the architecture spec.
+  # options: repo | confluence | google-docs | notion | other
+  type: null
+
+  # For destinations outside the repo: keep the doc private to you.
+  # options: true | false
+  private: null
+
+  repo:
+    # Folder for specs. Each spec is named after its feature, so one folder
+    # can hold many. {feature} is replaced by the feature slug.
+    # examples: docs/architecture | docs/pdlc/{feature} | specs
+    dir: null
+
+  confluence:
+    # Confluence site base URL. example: https://yourcompany.atlassian.net/wiki
+    site: null
+    # Space key. example: ENG
+    space_key: null
+    # Parent page (or folder) the spec page is created under: id or title.
+    parent_page_id: null
+    parent_page_title: null
+    # Labels to add to the page. example: [pdlc, architecture]
+    labels: null
+
+  google-docs:
+    # Drive folder to create the doc in: id or name.
+    folder_id: null
+    folder_name: null
+
+  notion:
+    # Parent page or database to create the spec under.
+    parent_page_id: null
+
+  other:
+    # Free text: which connector or tool to use, and where in it.
+    # example: "Linear document in team ENG"
+    description: null
+
+interview:
+  # Upper limit on interview questions before the skill stops and lists what
+  # is still open.
+  # options: 0 (no limit, stop when every section is resolved) | any number
+  max_questions: null

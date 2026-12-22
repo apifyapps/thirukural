@@ -1,0 +1,118 @@
+# pdlc-develop settings: SAMPLE
+#
+# Copy to .agents/skills/pdlc-develop/config.yaml in the repo being built (the skill
+# does this for you on first run). That copy applies only to that repo.
+#
+# Every value here is deliberately unset (null). The skill uses a value only
+# when it is set in the repo config. For anything unset it asks you (all at
+# once, before building), uses your answer, and saves it back into the repo
+# copy so it is not asked again.
+#
+# Never put tokens or passwords in this file. GitHub is reached through the
+# signed-in gh CLI; Bitbucket through a connector, CLI, or environment
+# variables.
+
+# How each task's work is isolated.
+# options: branch | worktree
+isolation: null
+
+worktree:
+  # Where worktrees are created. {repo}, {feature}, {id}, {branch} are replaced.
+  # examples: ../{repo}-worktrees/{id} | .worktrees/{feature}/{id}
+  dir: null
+  # Tool used to create and remove worktrees.
+  # options: worktrunk (wt) | treehouse | git-worktree
+  tool: null
+  # Remove a task's worktree after its PR is created.
+  # options: true | false
+  remove_after_pr: null
+
+branch:
+  # Branch that work starts from and independent PRs target.
+  # examples: main | develop | release/2026-12
+  base: null
+  # Branch name per task. {feature}, {id}, {slug} are replaced.
+  # examples: pdlc/{feature}/{id}-{slug} | feature/{id}-{slug} | {id}
+  name_pattern: null
+
+vcs:
+  # Where branches are pushed and PRs opened.
+  # options: github | bitbucket | none
+  provider: null
+
+  github:
+    # owner/name. Leave empty to use the origin remote. example: acme/web-app
+    repo: null
+
+  bitbucket:
+    # options: cloud | data-center
+    flavor: null
+    # Bitbucket Cloud workspace and repo slug.
+    workspace: null
+    repo_slug: null
+    # Bitbucket Data Center / Server only.
+    # example: https://bitbucket.yourcompany.com
+    server_url: null
+    project_key: null
+
+pr:
+  # How PRs are opened.
+  # options: none | draft | open
+  mode: null
+  # How dependent tasks' branches and PRs relate.
+  # options: independent | stacked
+  strategy: null
+  # Only for stacked PRs.
+  # options: git | graphite | git-town | spr
+  stack_tool: null
+  # PR title. {id}, {title}, {feature} are replaced.
+  # examples: "[{id}] {title}" | "{feature}: {title}"
+  title_pattern: null
+  # examples: [alice, bob] | [team/backend]
+  reviewers: null
+  # examples: [pdlc] | [feature, needs-qa]
+  labels: null
+
+# Ask before the first push of a run.
+# options: true | false
+confirm_before_push: null
+
+execution:
+  # Most subagents running at once.
+  # options: 1 | 2 | 3 | 4 | (any number)
+  max_parallel_subagents: null
+  # Start the next wave on its own when the current wave passes.
+  # options: true | false
+  auto_continue_waves: null
+  # Extra commands every task must pass, on top of each spec's own.
+  # examples: ["npm run lint", "npm test"] | ["make check"] | []
+  verify_commands: null
+  # options: conventional | task-id-prefix | repo-convention
+  commit_style: null
+
+# Run the review skills on each PR after it is opened.
+handoff:
+  # options: always | never | ask
+  pdlc_pr_reviewer: null
+  # options: always | never | ask
+  pdlc_qa: null
+  # options: always | never | ask
+  pdlc_demo: null
+  # When to hand off.
+  # options: after-each-spec | after-all-specs
+  timing: null
+  # How hand-offs run. remote-pipeline skips them here because a CI pipeline
+  # or other remote job runs them on each PR.
+  # options: subagent | inline | remote-pipeline
+  execution: null
+
+# Move linked Jira or GitHub issues as work progresses.
+issue_status:
+  # options: true | false
+  update: null
+  # Status (Jira transition, GitHub Project status, or label) while a task is
+  # being built. examples: In Progress | Doing | status:in-progress
+  in_progress: null
+  # Status once the task's PR is open. examples: In Review | Code Review | status:in-review
+  in_review: null
+

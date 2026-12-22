@@ -11,6 +11,10 @@
 #   path:    folder in that repo with one folder per skill (each has a SKILL.md)
 #   include: skill names or shell globs to install ("*" means every skill)
 #   exclude: optional skill names or globs to leave out
+#   mode:    optional. link (default) puts a symlink into the submodule in
+#            .agents/skills; copy puts a real copy there instead, for skills
+#            that keep a per-repo config.yaml next to their SKILL.md. A copy's
+#            config.yaml, config.yml or config.json survives reinstalls.
 #
 # Keep to this layout (two-space indents, one value per line): the installer
 # reads it with a small parser so that it needs nothing but git and bash.
@@ -25,11 +29,13 @@ sources:
     include:
       - "*"
 
-  # Sathish's product development lifecycle skills.
+  # Sathish's product development lifecycle skills. Copied, not linked: they
+  # save per-repo settings in .agents/skills/<skill>/config.yaml.
   - name: sathish316-skills
     url: https://github.com/sathish316/skills.git
     ref: e514fccb02297499386f9e50242caefa5eb8e86b # 2026-12-21
     path: skills
+    mode: copy
     include:
       - "pdlc-*"
 

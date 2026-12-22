@@ -1,0 +1,105 @@
+# pdlc-implementation-specs settings: SAMPLE
+#
+# Copy to .agents/skills/pdlc-implementation-specs/config.yaml in the repo where the
+# feature is built (the skill does this for you on first run). That copy
+# applies only to that repo.
+#
+# Every value here is deliberately unset (null). The skill uses a value only
+# when it is set in the repo config. For anything unset it asks you, uses your
+# answer, and saves it back into the repo config so it is not asked again.
+#
+# Never put tokens or passwords in this file.
+
+# Which implementation spec template to use.
+# options: default | custom
+template: null
+
+# Only used when template is custom. Path to a Markdown template in the repo.
+custom_template_path: null
+
+breakdown:
+  # Largest task size before the skill proposes a split.
+  # options: 1-hour | half-day | 1-day | 2-days
+  max_task_size: null
+  # Prefix for task IDs.
+  # examples: T (T01, T02) | TASK- | the Jira project key
+  id_prefix: null
+
+limits:
+  # Most words in each task's implementation spec (code blocks excluded).
+  # options: 0 (no limit) | 500 | 1000 | 2000 | (any number)
+  max_words: null
+  # Most pages in each task's implementation spec, checked where the
+  # destination gives a page count.
+  # options: 0 (no limit) | 1 | 2 | 4 | (any number)
+  max_pages: null
+
+destination:
+  # Where to put the implementation specs.
+  # options: repo | confluence | jira | github-issues | google-docs | notion | other
+  type: null
+
+  # For destinations outside the repo: keep the specs private to you.
+  # options: true | false
+  private: null
+
+  repo:
+    # Parent folder for specs. Each feature gets its own folder inside it
+    # (<dir>/<feature-slug>/) with one file per task and an index.md.
+    # examples: docs/implementation-specs | docs/issues | specs
+    dir: null
+    # File name per task. {id} and {slug} are replaced.
+    # examples: {id}-{slug}.md | {slug}.md
+    filename: null
+
+  confluence:
+    # example: https://yourcompany.atlassian.net/wiki
+    site: null
+    # example: ENG
+    space_key: null
+    # Parent page (or folder) to create the feature page under: id or title.
+    parent_page_id: null
+    parent_page_title: null
+    # options: page-per-task | single-page
+    layout: null
+    # example: [pdlc, implementation-spec]
+    labels: null
+
+  jira:
+    # example: https://yourcompany.atlassian.net
+    site: null
+    # example: ENG
+    project_key: null
+    # options: Task | Story | Sub-task | (any issue type in your project)
+    issue_type: null
+    # Existing epic to put the tasks under. example: ENG-123
+    epic_key: null
+    # Create a new epic for the feature when epic_key is empty.
+    # options: true | false
+    create_epic: null
+    # Add "blocks" / "is blocked by" links between dependent tasks.
+    # options: true | false
+    link_dependencies: null
+    # Where the spec text goes.
+    # options: description | attachment | confluence-link
+    spec_in: null
+    # example: [pdlc]
+    labels: null
+
+  github-issues:
+    # owner/name. example: acme/web-app
+    repo: null
+    # example: [pdlc, task]
+    labels: null
+
+  google-docs:
+    folder_id: null
+    folder_name: null
+
+  notion:
+    parent_page_id: null
+
+  other:
+    # Free text: which connector or tool to use, and where in it.
+    description: null
+

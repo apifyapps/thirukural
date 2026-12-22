@@ -8,9 +8,13 @@
 # For each source in skills.yml it:
 #   1. adds the source as a shallow git submodule in .agents/skills-repos/<name>
 #      (or initialises it after a fresh clone) and checks out the pinned ref,
-#   2. links each selected skill as .agents/skills/<skill> -> ../skills-repos/...
-# Then it removes links and submodules that skills.yml no longer lists.
-# Skills you add to .agents/skills as real folders are left alone.
+#   2. links each selected skill as .agents/skills/<skill> -> ../skills-repos/...,
+#      or, for a source with `mode: copy`, copies it there as a real folder
+#      (marked by a .installed-from file) so the skill can keep a per-repo
+#      config.yaml, config.yml or config.json next to it; those survive reinstalls.
+# Then it removes skills and submodules that skills.yml no longer lists.
+# Skills you add to .agents/skills as real folders without .installed-from are
+# left alone.
 #
 # Usage: .agents/install-skills.sh   (from anywhere inside the repo)
 # Needs: git, bash 3.2+, awk.
@@ -29,7 +33,7 @@ skills_dir=.agents/skills
 [ -f "$config" ] || die "$config not found"
 
 # Reads skills.yml and prints one line per source, fields separated by \037:
-# name, url, ref, path, include globs, exclude globs (globs space-separated).
+# name, url, ref, path, mode, include globs, exclude globs (globs space-separated).
 parse_config() {
   awk -v q="'" '
     function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
@@ -40,8 +44,8 @@ parse_config() {
       return s
     }
     function flush() {
-      if (name != "") printf "%s\037%s\037%s\037%s\037%s\037%s\n", name, url, ref, path, inc, exc
-      name = url = ref = path = inc = exc = ""; list = ""
+      if (name != "") printf "%s\037%s\037%s\037%s\037%s\037%s\037%s\n", name, url, ref, path, mode, inc, exc
+      name = url = ref = path = mode = inc = exc = ""; list = ""
     }
     {
       line = $0
@@ -49,10 +53,10 @@ parse_config() {
       if (trim(line) == "") next
       if (line ~ /^sources:[ \t]*$/) next
       if (line ~ /^  - name:/) { flush(); v = line; sub(/^  - name:/, "", v); name = unquote(v); next }
-      if (line ~ /^    (url|ref|path):/) {
+      if (line ~ /^    (url|ref|path|mode):/) {
         key = line; sub(/^    /, "", key); sub(/:.*/, "", key)
         v = line; sub(/^    [a-z]+:/, "", v); v = unquote(v)
-        if (key == "url") url = v; else if (key == "ref") ref = v; else path = v
+        if (key == "url") url = v; else if (key == "ref") ref = v; else if (key == "mode") mode = v; else path = v
         list = ""; next
       }
       if (line ~ /^    (include|exclude):[ \t]*$/) { list = line; sub(/^    /, "", list); sub(/:.*/, "", list); next }
@@ -87,12 +91,14 @@ trap 'rm -f "$selected"' EXIT
 listed_sources=" "
 
 tab=$(printf '\t')
-while IFS=$'\037' read -r name url ref path include exclude <&3; do
+while IFS=$'\037' read -r name url ref path mode include exclude <&3; do
   [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || die "source name '$name' may only use letters, digits, . _ -"
   [ -n "$url" ] || die "source $name has no url"
   [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || die "source $name: ref must be a full 40-character commit SHA"
   [ -n "$path" ] && [[ "$path" != *..* ]] || die "source $name needs a path inside the repo"
   [ -n "$include" ] || die "source $name has no include list"
+  mode=${mode:-link}
+  case "$mode" in link | copy) ;; *) die "source $name: mode must be link or copy" ;; esac
   case "$listed_sources" in *" $name "*) die "source $name is listed twice" ;; esac
   listed_sources="$listed_sources$name "
 
@@ -134,7 +140,7 @@ while IFS=$'\037' read -r name url ref path include exclude <&3; do
       if [ -n "$prev" ] && [ "$prev" != "$name" ]; then
         die "skill $skill comes from both $prev and $name; exclude it from one of them"
       fi
-      [ -n "$prev" ] || printf '%s\t%s\t%s\n' "$skill" "$name" "../skills-repos/$name/$path/$skill" >>"$selected"
+      [ -n "$prev" ] || printf '%s\t%s\t%s\t%s\t%s\n' "$skill" "$name" "../skills-repos/$name/$path/$skill" "$mode" "$ref" >>"$selected"
     done
     [ "$found" = 1 ] || die "'$pat' matches no skill in source $name ($path at $ref)"
     set -f
@@ -144,27 +150,58 @@ done 3<<EOF
 $sources
 EOF
 
-# Link the selected skills.
-linked=0
-while IFS="$tab" read -r skill _ target; do
-  link="$skills_dir/$skill"
-  if [ -e "$link" ] && [ ! -L "$link" ]; then
-    die "$link is a real folder, not a link; rename it or exclude skill $skill in $config"
+is_copy() { [ -d "$1" ] && [ ! -L "$1" ] && [ -f "$1/.installed-from" ]; }
+
+copy_skill() { # skill, source folder, marker text
+  local dest="$skills_dir/$1" keep f
+  keep=$(mktemp -d)
+  if is_copy "$dest"; then
+    for f in config.yaml config.yml config.json; do
+      [ -f "$dest/$f" ] && cp -p "$dest/$f" "$keep/"
+    done
   fi
-  if [ "$(readlink "$link" 2>/dev/null)" != "$target" ]; then
-    ln -sfn "$target" "$link"
+  rm -rf "$dest"
+  cp -R "$2" "$dest"
+  for f in config.yaml config.yml config.json; do
+    [ -f "$keep/$f" ] && cp -p "$keep/$f" "$dest/"
+  done
+  rm -rf "$keep"
+  echo "$3" >"$dest/.installed-from"
+}
+
+# Install the selected skills.
+installed=0
+while IFS="$tab" read -r skill src target mode ref; do
+  dest="$skills_dir/$skill"
+  if [ -e "$dest" ] && [ ! -L "$dest" ] && ! is_copy "$dest"; then
+    die "$dest is a folder of this repo; rename it or exclude skill $skill in $config"
   fi
-  linked=$((linked + 1))
+  if [ "$mode" = copy ]; then
+    marker="$src $ref"
+    if ! is_copy "$dest" || [ "$(cat "$dest/.installed-from")" != "$marker" ]; then
+      copy_skill "$skill" "$skills_dir/$target" "$marker"
+    fi
+  elif [ "$(readlink "$dest" 2>/dev/null)" != "$target" ]; then
+    rm -rf "$dest"
+    ln -s "$target" "$dest"
+  fi
+  installed=$((installed + 1))
 done <"$selected"
 
-# Remove links into skills-repos that skills.yml no longer selects.
+# Remove installed skills that skills.yml no longer selects.
 removed=0
-for link in "$skills_dir"/*; do
-  [ -L "$link" ] || continue
-  case "$(readlink "$link")" in ../skills-repos/*) ;; *) continue ;; esac
-  skill=$(basename "$link")
+for dest in "$skills_dir"/*; do
+  if [ -L "$dest" ]; then
+    case "$(readlink "$dest")" in ../skills-repos/*) ;; *) continue ;; esac
+  elif ! is_copy "$dest"; then
+    continue
+  fi
+  skill=$(basename "$dest")
   if ! awk -F"$tab" -v s="$skill" '$1 == s { f = 1 } END { exit !f }' "$selected"; then
-    rm "$link"
+    for f in config.yaml config.yml config.json; do
+      [ -f "$dest/$f" ] && say "removing $dest/$f with skill $skill (it stays in git history)"
+    done
+    rm -rf "$dest"
     removed=$((removed + 1))
   fi
 done
@@ -180,5 +217,6 @@ for sub in $(git config -f .gitmodules --name-only --get-regexp "^submodule\.$re
   rm -rf "$(git rev-parse --git-dir)/modules/$sub"
 done
 
+git add "$config"
 git add -A -- "$skills_dir"
-say "$linked skills linked in $skills_dir, $removed removed"
+say "$installed skills installed in $skills_dir, $removed removed"

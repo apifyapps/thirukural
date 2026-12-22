@@ -43,7 +43,8 @@ which picks the right workflow for a task), the `pdlc-*` product development
 skills, and `ponytail-review` for reviewing a change before a PR.
 
 The skills come from git repos pinned as submodules in `.agents/skills-repos`.
-After cloning, and after editing `.agents/skills.yml`, run
+Most are symlinks into them; the `pdlc-*` skills are copies, so each can keep
+this repo's settings in its own `config.yaml`, which is committed. After cloning, and after editing `.agents/skills.yml`, run
 `.agents/install-skills.sh`. Don't edit files under `.agents/skills-repos`:
 change a source's `ref` in `.agents/skills.yml` instead. A skill made for this
 repo alone goes in `.agents/skills/<name>/SKILL.md` as a normal folder.
