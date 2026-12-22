@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Installs the agent skills listed in .agents/skills.yml into .agents/skills.
+# Installs the agent skills listed in .agents/skills.yaml into .agents/skills.
 #
 # Managed by sathish316/apify-commons (agentic-engineering/install-skills.sh).
-# Edit .agents/skills.yml rather than this file; rerunning
+# Edit .agents/skills.yaml rather than this file; rerunning
 # agentic-engineering-setup.sh replaces it with the latest version.
 #
-# For each source in skills.yml it:
+# For each source in skills.yaml it:
 #   1. adds the source as a shallow git submodule in .agents/skills-repos/<name>
 #      (or initialises it after a fresh clone) and checks out the pinned ref,
 #   2. links each selected skill as .agents/skills/<skill> -> ../skills-repos/...
-# Then it removes links and submodules that skills.yml no longer lists.
+# Then it removes links and submodules that skills.yaml no longer lists.
 # Skills you add to .agents/skills as real folders are left alone.
 #
 # Usage: .agents/install-skills.sh   (from anywhere inside the repo)
@@ -23,12 +23,13 @@ say() { echo "install-skills: $*"; }
 root=$(git rev-parse --show-toplevel 2>/dev/null) || die "run this inside a git repository"
 cd "$root"
 
-config=.agents/skills.yml
+config=.agents/skills.yaml
 repos_dir=.agents/skills-repos
 skills_dir=.agents/skills
 [ -f "$config" ] || die "$config not found"
 
-# Reads skills.yml and prints one line per source, fields separated by \037:
+# Reads the sources: section of skills.yaml (other sections, such as the
+# skills' own config:, are skipped) and prints one line per source, fields separated by \037:
 # name, url, ref, path, include globs, exclude globs (globs space-separated).
 parse_config() {
   awk -v q="'" '
@@ -47,7 +48,9 @@ parse_config() {
       line = $0
       sub(/(^|[ \t])#.*$/, "", line)          # drop comments
       if (trim(line) == "") next
-      if (line ~ /^sources:[ \t]*$/) next
+      if (line ~ /^sources:[ \t]*$/) { insrc = 1; next }
+      if (line ~ /^[^ \t]/) { insrc = 0; next }   # another top-level section, such as config:
+      if (!insrc) next
       if (line ~ /^  - name:/) { flush(); v = line; sub(/^  - name:/, "", v); name = unquote(v); next }
       if (line ~ /^    (url|ref|path):/) {
         key = line; sub(/^    /, "", key); sub(/:.*/, "", key)
@@ -61,7 +64,7 @@ parse_config() {
         if (list == "include") inc = (inc == "" ? v : inc " " v); else exc = (exc == "" ? v : exc " " v)
         next
       }
-      printf "skills.yml line %d not understood: %s\n", NR, $0 > "/dev/stderr"; bad = 1
+      printf "skills.yaml line %d not understood: %s\n", NR, $0 > "/dev/stderr"; bad = 1
     }
     END { flush(); if (bad) exit 1 }
   ' "$config"
@@ -157,7 +160,7 @@ while IFS="$tab" read -r skill _ target; do
   linked=$((linked + 1))
 done <"$selected"
 
-# Remove links into skills-repos that skills.yml no longer selects.
+# Remove links into skills-repos that skills.yaml no longer selects.
 removed=0
 for link in "$skills_dir"/*; do
   [ -L "$link" ] || continue
@@ -169,7 +172,7 @@ for link in "$skills_dir"/*; do
   fi
 done
 
-# Remove submodules of sources that skills.yml no longer lists.
+# Remove submodules of sources that skills.yaml no longer lists.
 for sub in $(git config -f .gitmodules --name-only --get-regexp "^submodule\.$repos_dir/.*\.path$" 2>/dev/null |
   sed -e 's/^submodule\.//' -e 's/\.path$//'); do
   name=${sub#"$repos_dir"/}

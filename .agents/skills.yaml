@@ -1,7 +1,7 @@
 # Agent skills for this repo, installed by .agents/install-skills.sh.
 #
 # This is the opinionated default from sathish316/apify-commons
-# (agentic-engineering/skills.yml). Edit it for this repo, then run
+# (agentic-engineering/skills.yaml). Edit it for this repo, then run
 # .agents/install-skills.sh again: skills you remove here are removed from
 # .agents/skills, and sources you remove are removed from .agents/skills-repos.
 #
@@ -14,6 +14,10 @@
 #
 # Keep to this layout (two-space indents, one value per line): the installer
 # reads it with a small parser so that it needs nothing but git and bash.
+#
+# Skills with per-repo settings keep them in this file too, under a top-level
+# config: section (the pdlc-* skills add theirs on first run). The installer
+# reads only sources:.
 
 sources:
   # pstack by Lauren Tan, Claude Code port by Michael Denyer (MIT). All skills.
@@ -25,12 +29,11 @@ sources:
     include:
       - "*"
 
-  # Sathish's product development lifecycle skills. They save per-repo
-  # settings in .agents/skills/<skill>/config.yaml, which through the symlink
-  # lands inside this submodule and is not committed in the host repo.
+  # Sathish's product development lifecycle skills. Their per-repo settings
+  # go under config: in this file.
   - name: sathish316-skills
     url: https://github.com/sathish316/skills.git
-    ref: e514fccb02297499386f9e50242caefa5eb8e86b # 2026-12-21
+    ref: 820cae984af6d2fefa42b96d72a67168e3a1bc3d # sathish316/skills#14, 2026-12-22
     path: skills
     include:
       - "pdlc-*"
