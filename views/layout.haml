@@ -1,13 +1,17 @@
+!!! 5
 %html
   %head
+    %meta{charset: 'utf-8'}
+    %meta{name: 'viewport', content: 'width=device-width, initial-scale=1'}
+    %meta{name: 'kural-api-url', content: settings.kural_api_url}
     %title= 'Thirukural'
-    %script{type: 'text/javascript', src: '/javascripts/jquery.min.js'}
-    %script{type: 'text/javascript', src: '/javascripts/bootstrap.min.js'}
-    %script{type: 'text/javascript', src: '/javascripts/app.js'}
-    %link{rel: 'stylesheet', type: "text/css", href: '/stylesheets/styles.css'}
-    %link{rel: 'stylesheet', type: "text/css", href: '/stylesheets/bootstrap.min.css'}
-    %link{rel: 'stylesheet', type: "text/css", href: '/stylesheets/bootstrap-responsive.min.css'}
+    %link{rel: 'stylesheet', type: 'text/css', href: '/vendor/bootstrap/bootstrap.min.css'}
+    %link{rel: 'stylesheet', type: 'text/css', href: '/vendor/bootstrap-icons/bootstrap-icons.min.css'}
+    %link{rel: 'stylesheet', type: 'text/css', href: '/stylesheets/styles.css'}
+    %script{type: 'text/javascript', src: '/vendor/jquery/jquery.min.js'}
+    %script{type: 'module', src: '/javascripts/app.js'}
   %body
     .container-fluid
-      .span8
-        = yield
+      .row
+        .col-md-8
+          != yield

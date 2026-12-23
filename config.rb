@@ -6,17 +6,9 @@ class RandomKural < Sinatra::Base
   end
 
   set :root, File.dirname(__FILE__)
+  set :stylesheets, File.join(root, 'public', 'stylesheets', 'sass')
 
-  use Sass::Plugin::Rack
-
-  configure :production do
-    use Rack::Static,
-        urls: ['/stylesheets'],
-        root: File.expand_path('../tmp', __FILE__)
-
-    Sass::Plugin.options.merge!({
-      template_location: 'public/stylesheets/sass',
-      css_location: 'tmp/stylesheets'
-      })
-  end
+  # Where the page loads kurals from. Defaults to the original APIfy API.
+  # Set KURAL_API_URL=/mock/api/thirukural/:id.json to use the mock data.
+  set :kural_api_url, ENV.fetch('KURAL_API_URL', 'http://apify.heroku.com/api/thirukural/:id.json')
 end
